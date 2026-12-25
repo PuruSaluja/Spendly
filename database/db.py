@@ -28,6 +28,22 @@ def get_db():
     return conn
 
 
+def create_user(name, email, password):
+    """Insert a user and return the new id, or None if the email is taken."""
+    conn = get_db()
+    try:
+        with conn:
+            cur = conn.execute(
+                "INSERT INTO users (name, email, password_hash) VALUES (?, ?, ?)",
+                (name, email, generate_password_hash(password)),
+            )
+        return cur.lastrowid
+    except sqlite3.IntegrityError:
+        return None
+    finally:
+        conn.close()
+
+
 def init_db():
     """Create all tables if they do not already exist."""
     conn = get_db()
