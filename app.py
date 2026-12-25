@@ -1,8 +1,19 @@
-from flask import Flask, redirect, render_template, request, url_for
+import os
+import secrets
 
-from database.db import create_user, get_db, init_db, seed_db  # noqa: F401
+from flask import Flask, redirect, render_template, request, session, url_for
+
+from database.db import (  # noqa: F401
+    create_user,
+    get_db,
+    init_db,
+    seed_db,
+    verify_user,
+)
 
 app = Flask(__name__)
+# Without SECRET_KEY set, a restart signs everyone out.
+app.secret_key = os.environ.get("SECRET_KEY") or secrets.token_hex(32)
 
 with app.app_context():
     init_db()
@@ -13,6 +24,15 @@ with app.app_context():
 # Routes                                                              #
 # ------------------------------------------------------------------ #
 
+@app.after_request
+def no_store_auth_pages(response):
+    # Makes the Back button ask the server again, so signed-in users are
+    # redirected instead of seeing a saved copy of these forms.
+    if request.endpoint in ("login", "register"):
+        response.headers["Cache-Control"] = "no-store"
+    return response
+
+
 @app.route("/")
 def landing():
     return render_template("landing.html")
@@ -20,6 +40,9 @@ def landing():
 
 @app.route("/register", methods=["GET", "POST"])
 def register():
+    if "user_id" in session:
+        return redirect(url_for("landing"))
+
     if request.method == "GET":
         return render_template("register.html")
 
@@ -42,9 +65,33 @@ def register():
     return render_template("register.html", error=error, name=name, email=email)
 
 
-@app.route("/login")
+@app.route("/login", methods=["GET", "POST"])
 def login():
-    return render_template("login.html")
+    if "user_id" in session:
+        return redirect(url_for("landing"))
+
+    if request.method == "GET":
+        return render_template("login.html")
+
+    email = request.form.get("email", "").strip().lower()
+    password = request.form.get("password", "")
+    user = verify_user(email, password)
+
+    if user is None:
+        return render_template(
+            "login.html", error="Incorrect email or password.", email=email
+        )
+
+    session.clear()
+    session["user_id"] = user["id"]
+    session["user_name"] = user["name"]
+    return redirect(url_for("landing"))
+
+
+@app.route("/logout")
+def logout():
+    session.clear()
+    return redirect(url_for("landing"))
 
 
 @app.route("/terms")
@@ -60,11 +107,6 @@ def privacy():
 # ------------------------------------------------------------------ #
 # Placeholder routes                  #
 # ------------------------------------------------------------------ #
-
-@app.route("/logout")
-def logout():
-    return "Logout — coming soon"
-
 
 @app.route("/profile")
 def profile():

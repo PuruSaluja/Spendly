@@ -2,7 +2,7 @@ import os
 import sqlite3
 from datetime import date
 
-from werkzeug.security import generate_password_hash
+from werkzeug.security import check_password_hash, generate_password_hash
 
 DB_PATH = os.path.join(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
@@ -42,6 +42,21 @@ def create_user(name, email, password):
         return None
     finally:
         conn.close()
+
+
+def verify_user(email, password):
+    """Return the user row if the email and password match, otherwise None."""
+    conn = get_db()
+    try:
+        user = conn.execute(
+            "SELECT * FROM users WHERE email = ?", (email,)
+        ).fetchone()
+    finally:
+        conn.close()
+
+    if user is None or not check_password_hash(user["password_hash"], password):
+        return None
+    return user
 
 
 def init_db():
