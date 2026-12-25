@@ -3,7 +3,8 @@ from werkzeug.security import check_password_hash
 
 from database import db
 
-VALID = {"name": "Asha Rao", "email": "asha@example.com", "password": "secret123"}
+VALID = {"name": "Asha Rao", "email": "asha@example.com", "password": "secret123",
+         "confirm_password": "secret123"}
 
 
 @pytest.fixture
@@ -59,10 +60,12 @@ def test_duplicate_email_in_another_case_is_rejected(client):
 @pytest.mark.parametrize(
     "change, message",
     [
-        ({"password": "short12"}, b"at least 8 characters"),
+        ({"password": "short12", "confirm_password": "short12"}, b"at least 8 characters"),
         ({"name": "   "}, b"All fields are required."),
         ({"email": "   "}, b"All fields are required."),
         ({"password": ""}, b"All fields are required."),
+        ({"confirm_password": ""}, b"All fields are required."),
+        ({"confirm_password": "secret124"}, b"Passwords do not match."),
     ],
 )
 def test_invalid_input_adds_no_user(client, change, message):
@@ -74,7 +77,7 @@ def test_invalid_input_adds_no_user(client, change, message):
 
 
 def test_form_is_refilled_without_password(client):
-    response = client.post("/register", data={**VALID, "password": "short12"})
+    response = client.post("/register", data={**VALID, "password": "short12", "confirm_password": "short12"})
 
     assert b'value="Asha Rao"' in response.data
     assert b'value="asha@example.com"' in response.data
@@ -82,7 +85,7 @@ def test_form_is_refilled_without_password(client):
 
 
 def test_password_of_exactly_eight_characters_is_accepted(client):
-    client.post("/register", data={**VALID, "password": "eight888"})
+    client.post("/register", data={**VALID, "password": "eight888", "confirm_password": "eight888"})
 
     assert len(find_users(VALID["email"])) == 1
 
