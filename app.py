@@ -26,11 +26,14 @@ def register():
     name = request.form.get("name", "").strip()
     email = request.form.get("email", "").strip().lower()
     password = request.form.get("password", "")
+    confirm_password = request.form.get("confirm_password", "")
 
-    if not name or not email or not password:
+    if not name or not email or not password or not confirm_password:
         error = "All fields are required."
     elif len(password) < 8:
         error = "Password must be at least 8 characters."
+    elif password != confirm_password:
+        error = "Passwords do not match."
     elif create_user(name, email, password) is None:
         error = "An account with that email already exists."
     else:
