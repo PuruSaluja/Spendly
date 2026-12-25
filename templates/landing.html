@@ -19,7 +19,9 @@
             on budget — without the spreadsheet headache.
         </p>
         <div class="hero-actions">
+            {% if not session.user_id %}
             <a href="{{ url_for('register') }}" class="btn-primary hero-btn">Create free account</a>
+            {% endif %}
             <button type="button" id="how-it-works-btn" class="btn-primary hero-btn">See how it works</button>
         </div>
     </div>
@@ -85,6 +87,7 @@
     </div>
 </section>
 
+{% if not session.user_id %}
 <section class="cta-section">
     <div class="cta-inner">
         <h2 class="cta-title">Ready to take control?</h2>
@@ -92,6 +95,7 @@
         <a href="{{ url_for('register') }}" class="btn-primary">Create free account</a>
     </div>
 </section>
+{% endif %}
 
 {# Replace the video ID in data-video-url with your own YouTube video. #}
 <div class="modal-overlay" id="video-modal" role="dialog" aria-modal="true"
