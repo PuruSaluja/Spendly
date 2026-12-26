@@ -45,3 +45,38 @@ def test_profile_is_not_cached(client):
     sign_in(client)
 
     assert client.get("/profile").headers["Cache-Control"] == "no-store"
+
+
+def test_profile_shows_user_and_totals(client):
+    sign_in(client)
+    page = client.get("/profile").get_data(as_text=True)
+    for text in ("Demo User", "demo@spendly.com", "₹5,920.00", "Top category", "Shopping", "Sign out"):
+        assert text in page
+
+
+def test_profile_lists_rows_and_bars(client):
+    sign_in(client)
+    page = client.get("/profile").get_data(as_text=True)
+    assert page.count('<td role="cell" class="profile-date">') == 6
+    assert page.count("<progress") == 6
+    assert 'value="37"' in page
+
+
+def test_profile_uses_its_own_stylesheet_without_inline_styles(client):
+    sign_in(client)
+    page = client.get("/profile").get_data(as_text=True)
+    assert "css/profile.css" in page
+    assert "style=" not in page
+
+
+def test_profile_empty_messages(client):
+    from flask import render_template
+
+    from app import app
+
+    user = {"initials": "AR", "name": "Asha Rao", "email": "asha@example.com", "member_since": "December 2026"}
+    stats = {"total_spent": 0, "transaction_count": 0, "top_category": "None"}
+    with app.test_request_context("/profile"):
+        page = render_template("profile.html", user=user, stats=stats, transactions=[], categories=[])
+    assert "No transactions yet." in page
+    assert "No spending to show yet." in page
