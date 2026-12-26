@@ -25,10 +25,10 @@ with app.app_context():
 # ------------------------------------------------------------------ #
 
 @app.after_request
-def no_store_auth_pages(response):
-    # Makes the Back button ask the server again, so signed-in users are
-    # redirected instead of seeing a saved copy of these forms.
-    if request.endpoint in ("login", "register"):
+def no_store_private_pages(response):
+    # Makes the Back button ask the server again instead of showing a saved
+    # copy of a sign-in form or of a signed-out user's profile.
+    if request.endpoint in ("login", "register", "profile"):
         response.headers["Cache-Control"] = "no-store"
     return response
 
@@ -110,7 +110,40 @@ def privacy():
 
 @app.route("/profile")
 def profile():
-    return "Profile page — coming soon"
+    if not session.get("user_id"):
+        return redirect(url_for("login"))
+
+    # Sample data for the page design; not read from the database yet.
+    user = {
+        "initials": "DU",
+        "name": "Demo User",
+        "email": "demo@spendly.com",
+        "member_since": "December 2026",
+    }
+    stats = {"total_spent": 5920.00, "transaction_count": 6, "top_category": "Shopping"}
+    transactions = [
+        {"date": "22 Dec 2026", "description": "Grocery run", "category": "Food", "amount": 850.00},
+        {"date": "18 Dec 2026", "description": "Electricity bill", "category": "Bills", "amount": 1450.00},
+        {"date": "15 Dec 2026", "description": "Metro card recharge", "category": "Transport", "amount": 500.00},
+        {"date": "11 Dec 2026", "description": "Pharmacy", "category": "Health", "amount": 320.00},
+        {"date": "07 Dec 2026", "description": "Movie tickets", "category": "Entertainment", "amount": 600.00},
+        {"date": "03 Dec 2026", "description": "Running shoes", "category": "Shopping", "amount": 2200.00},
+    ]
+    categories = [
+        {"name": "Shopping", "amount": 2200.00, "percent": 37},
+        {"name": "Bills", "amount": 1450.00, "percent": 24},
+        {"name": "Food", "amount": 850.00, "percent": 14},
+        {"name": "Entertainment", "amount": 600.00, "percent": 10},
+        {"name": "Transport", "amount": 500.00, "percent": 8},
+        {"name": "Health", "amount": 320.00, "percent": 5},
+    ]
+    return render_template(
+        "profile.html",
+        user=user,
+        stats=stats,
+        transactions=transactions,
+        categories=categories,
+    )
 
 
 @app.route("/expenses/add")

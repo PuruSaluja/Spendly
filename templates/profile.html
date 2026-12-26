@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}Profile — Spendly{% endblock %}
+
+{% block content %}
+
+<section class="profile-section">
+    <div class="profile-container">
+
+        <div class="profile-card profile-user">
+            <div class="profile-avatar" aria-hidden="true">{{ user.initials }}</div>
+            <div class="profile-user-info">
+                <h1 class="profile-name">{{ user.name }}</h1>
+                <p>{{ user.email }}</p>
+                <p>Member since {{ user.member_since }}</p>
+            </div>
+        </div>
+
+        <div class="profile-stats">
+            <div class="profile-card">
+                <span class="profile-label">Total spent</span>
+                <span class="profile-value">₹{{ "{:,.2f}".format(stats.total_spent) }}</span>
+            </div>
+            <div class="profile-card">
+                <span class="profile-label">Transactions</span>
+                <span class="profile-value">{{ stats.transaction_count }}</span>
+            </div>
+            <div class="profile-card">
+                <span class="profile-label">Top category</span>
+                <span class="profile-value">{{ stats.top_category }}</span>
+            </div>
+        </div>
+
+        <div class="profile-card">
+            <h2 class="profile-heading">Transaction history</h2>
+            <table class="profile-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Description</th>
+                        <th>Category</th>
+                        <th class="profile-amount">Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in transactions %}
+                    <tr>
+                        <td>{{ item.date }}</td>
+                        <td>{{ item.description }}</td>
+                        <td><span class="badge cat-{{ item.category|lower }}">{{ item.category }}</span></td>
+                        <td class="profile-amount">₹{{ "{:,.2f}".format(item.amount) }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="profile-card">
+            <h2 class="profile-heading">Spending by category</h2>
+            {% for category in categories %}
+            <div class="profile-bar-row">
+                <span>{{ category.name }}</span>
+                <div class="profile-track">
+                    <div class="profile-fill cat-{{ category.name|lower }} width-{{ category.percent }}"></div>
+                </div>
+                <span class="profile-amount">₹{{ "{:,.2f}".format(category.amount) }}</span>
+            </div>
+            {% endfor %}
+        </div>
+
+    </div>
+</section>
+
+{% endblock %}
