@@ -24,9 +24,9 @@ def sign_in(client, email=EMAIL, password=PASSWORD):
 
 
 @pytest.mark.parametrize("email", [EMAIL, "  ASHA@Example.com "])
-def test_sign_in_goes_home_and_shows_name(client, email):
+def test_sign_in_goes_to_profile_and_shows_name(client, email):
     response = sign_in(client, email=email)
-    assert response.headers["Location"] == "/"
+    assert response.headers["Location"] == "/profile"
 
     page = client.get("/").data
     assert b"Asha Rao" in page
@@ -55,10 +55,10 @@ def test_email_is_kept_but_password_is_not(client):
 
 
 @pytest.mark.parametrize("path", ["/login", "/register"])
-def test_signed_in_user_is_sent_home(client, path):
+def test_signed_in_user_is_sent_to_profile(client, path):
     sign_in(client)
 
-    assert client.get(path).headers["Location"] == "/"
+    assert client.get(path).headers["Location"] == "/profile"
 
 
 def test_sign_out(client):
