@@ -20,6 +20,34 @@
             </div>
         </div>
 
+        {% set is_custom = date_from and not (presets|default([])|selectattr("active")|list) %}
+        <div class="profile-card profile-filter">
+            {% for message in get_flashed_messages() %}
+            <p class="profile-filter-error" role="alert">{{ message }}</p>
+            {% endfor %}
+            <nav class="profile-presets" aria-label="Quick date ranges">
+                {% for preset in presets %}
+                <a class="profile-preset{% if preset.active %} is-active{% endif %}"
+                   href="{{ url_for('profile', date_from=preset.date_from, date_to=preset.date_to) }}"
+                   {% if preset.active %}aria-current="true"{% endif %}>{{ preset.label }}</a>
+                {% endfor %}
+            </nav>
+            <!-- Phones hide the date fields until "Custom range" is ticked. -->
+            <input class="profile-custom-toggle" type="checkbox" id="custom-range"{% if is_custom %} checked{% endif %}>
+            <label class="profile-preset profile-custom-label" for="custom-range">Custom range</label>
+            <form class="profile-range{% if is_custom %} is-active{% endif %}" method="get" action="{{ url_for('profile') }}">
+                <label class="profile-range-field">
+                    <span class="profile-label">From</span>
+                    <input class="form-input" type="date" name="date_from" value="{{ date_from or '' }}" required>
+                </label>
+                <label class="profile-range-field">
+                    <span class="profile-label">To</span>
+                    <input class="form-input" type="date" name="date_to" value="{{ date_to or '' }}" required>
+                </label>
+                <button class="profile-apply" type="submit">Apply</button>
+            </form>
+        </div>
+
         <div class="profile-stats">
             <div class="profile-card profile-total">
                 <span class="profile-label">Total spent</span>
@@ -63,7 +91,7 @@
                 </tbody>
             </table>
             {% else %}
-            <p class="profile-empty">No transactions yet.</p>
+            <p class="profile-empty">{{ "No transactions in this period." if date_from else "No transactions yet." }}</p>
             {% endif %}
         </div>
 
@@ -78,7 +106,7 @@
                 <span class="profile-percent">{{ category.percent }}%</span>
             </div>
             {% else %}
-            <p class="profile-empty">No spending to show yet.</p>
+            <p class="profile-empty">{{ "No spending in this period." if date_from else "No spending to show yet." }}</p>
             {% endfor %}
         </div>
 
