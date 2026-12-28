@@ -221,6 +221,17 @@ def test_route_lists_newest_first(client, users):
     assert page.index(">newer</td>") < page.index(">older</td>")
 
 
+@pytest.mark.parametrize("expenses, badge", [(10, "10"), (12, "10 of 12")])
+def test_route_history_badge_shows_hidden_rows(client, users, expenses, badge):
+    for day in range(1, expenses + 1):
+        add_expense(users["empty"], 10, f"2026-12-{day:02d}", "x")
+    sign_in(client, "asha@example.com", "secret123")
+    page = client.get("/profile").get_data(as_text=True)
+    text = " ".join(page.split())
+
+    assert f'<span class="profile-count">{badge}</span>' in text
+
+
 def test_route_new_user_sees_nothing_from_others(client):
     sign_in(client, "asha@example.com", "secret123")
     page = client.get("/profile").get_data(as_text=True)

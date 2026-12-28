@@ -38,7 +38,7 @@
         <div class="profile-card">
             <h2 class="profile-heading" id="history-heading">
                 Transaction history
-                <span class="profile-count">{{ transactions|length }}</span>
+                <span class="profile-count">{{ transactions|length }}{% if stats.transaction_count > transactions|length %} of {{ stats.transaction_count }}{% endif %}</span>
             </h2>
             {% if transactions %}
             <!-- Roles keep the table meaning when phones lay the rows out as a grid. -->
