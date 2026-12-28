@@ -1,7 +1,17 @@
+import calendar
 import os
 import secrets
+from datetime import date, datetime
 
-from flask import Flask, redirect, render_template, request, session, url_for
+from flask import (
+    Flask,
+    flash,
+    redirect,
+    render_template,
+    request,
+    session,
+    url_for,
+)
 
 from database.db import (  # noqa: F401
     create_user,
@@ -24,6 +34,62 @@ app.secret_key = os.environ.get("SECRET_KEY") or secrets.token_hex(32)
 with app.app_context():
     init_db()
     seed_db()
+
+
+# ------------------------------------------------------------------ #
+# Date filter                                                         #
+# ------------------------------------------------------------------ #
+
+def parse_date(value):
+    """Return value as a YYYY-MM-DD string, or None if it is not a date."""
+    try:
+        # isoformat() pads "2026-1-5", which would compare wrongly as text.
+        return datetime.strptime(value, "%Y-%m-%d").date().isoformat()
+    except ValueError:
+        return None
+
+
+def read_date_range(args):
+    """Return (date_from, date_to), or (None, None) for all time."""
+    date_from = parse_date(args.get("date_from", ""))
+    date_to = parse_date(args.get("date_to", ""))
+    if date_from is None or date_to is None:
+        return None, None
+    if date_from > date_to:
+        flash("Start date must be before end date.")
+        return None, None
+    return date_from, date_to
+
+
+def months_before(day, months):
+    """Return the same day some months earlier, or that month's last day."""
+    year, month = divmod(day.year * 12 + day.month - 1 - months, 12)
+    month += 1
+    last_day = calendar.monthrange(year, month)[1]
+    return date(year, month, min(day.day, last_day))
+
+
+def build_presets(today, date_from, date_to):
+    """Return the quick ranges, marking the one that is applied."""
+    end = today.isoformat()
+    last_day = calendar.monthrange(today.year, today.month)[1]
+    month_start = today.replace(day=1).isoformat()
+    month_end = today.replace(day=last_day).isoformat()
+    ranges = [
+        ("This Month", month_start, month_end),
+        ("Last 3 Months", months_before(today, 3).isoformat(), end),
+        ("Last 6 Months", months_before(today, 6).isoformat(), end),
+        ("All Time", None, None),
+    ]
+    return [
+        {
+            "label": label,
+            "date_from": start,
+            "date_to": stop,
+            "active": (start, stop) == (date_from, date_to),
+        }
+        for label, start, stop in ranges
+    ]
 
 
 # ------------------------------------------------------------------ #
@@ -121,9 +187,13 @@ def profile():
         session.clear()
         return redirect(url_for("login"))
 
-    transactions = get_recent_transactions(session["user_id"])
-    stats = get_summary_stats(session["user_id"])
-    categories = get_category_breakdown(session["user_id"])
+    date_from, date_to = read_date_range(request.args)
+    period = {"date_from": date_from, "date_to": date_to}
+    presets = build_presets(date.today(), date_from, date_to)
+
+    transactions = get_recent_transactions(session["user_id"], **period)
+    stats = get_summary_stats(session["user_id"], **period)
+    categories = get_category_breakdown(session["user_id"], **period)
 
     return render_template(
         "profile.html",
@@ -131,6 +201,9 @@ def profile():
         stats=stats,
         transactions=transactions,
         categories=categories,
+        presets=presets,
+        date_from=date_from,
+        date_to=date_to,
     )
 
 

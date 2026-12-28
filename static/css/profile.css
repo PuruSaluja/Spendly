@@ -55,6 +55,57 @@
     font-size: 1.75rem;
 }
 
+/* Date filter */
+
+.profile-card.profile-filter { display: grid; gap: 0.75rem; padding: 1rem; }
+.profile-presets { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+.profile-preset {
+    padding: 0.4rem 0.9rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--paper-card);
+    color: var(--ink-soft);
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.profile-preset:hover { border-color: var(--accent); color: var(--accent); }
+.profile-preset.is-active { background: var(--accent); border-color: var(--accent); color: var(--paper); }
+
+.profile-range { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+.profile-range-field { display: flex; align-items: center; gap: 0.4rem; min-width: 0; }
+.profile-range .form-input { width: auto; min-width: 0; padding: 0.35rem 0.6rem; font-size: 0.85rem; }
+
+.profile-range.is-active .form-input { border-color: var(--accent); background: var(--accent-light); }
+
+.profile-apply {
+    padding: 0.45rem 1.1rem;
+    border: 1px solid var(--accent);
+    border-radius: var(--radius-sm);
+    background: var(--accent);
+    color: var(--paper);
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+/* The checkbox stays off screen so the keyboard can still reach it. */
+.profile-custom-toggle { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.profile-custom-label { display: none; justify-self: start; }
+
+.profile-filter-error {
+    padding: 0.6rem 0.9rem;
+    border: 1px solid var(--danger);
+    border-radius: var(--radius-sm);
+    background: var(--danger-light);
+    color: var(--danger);
+    font-size: 0.85rem;
+}
+
 /* Summary */
 
 .profile-stats { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; }
@@ -145,6 +196,15 @@
     .profile-name { font-size: 1.5rem; }
 
     .profile-value { font-size: 1.15rem; }
+
+    .profile-custom-label { display: inline-block; }
+    .profile-custom-toggle:checked + .profile-custom-label { background: var(--accent-light); border-color: var(--accent); color: var(--accent); }
+    .profile-custom-toggle:focus-visible + .profile-custom-label { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .profile-custom-toggle:not(:checked) ~ .profile-range { display: none; }
+    .profile-range-field { flex-basis: 100%; }
+    .profile-range-field .profile-label { width: 2.5rem; }
+    .profile-range .form-input { flex: 1; }
+    .profile-apply { width: 100%; }
 
     /* Headings are hidden visually but stay available to screen readers. */
     .profile-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
