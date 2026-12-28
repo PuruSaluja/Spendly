@@ -10,6 +10,12 @@ from database.db import (  # noqa: F401
     seed_db,
     verify_user,
 )
+from database.queries import (
+    get_category_breakdown,
+    get_recent_transactions,
+    get_summary_stats,
+    get_user_by_id,
+)
 
 app = Flask(__name__)
 # Without SECRET_KEY set, a restart signs everyone out.
@@ -104,39 +110,21 @@ def privacy():
     return render_template("privacy.html")
 
 
-# ------------------------------------------------------------------ #
-# Placeholder routes                  #
-# ------------------------------------------------------------------ #
-
 @app.route("/profile")
 def profile():
     if not session.get("user_id"):
         return redirect(url_for("login"))
 
-    # Sample data for the page design; not read from the database yet.
-    user = {
-        "initials": "DU",
-        "name": "Demo User",
-        "email": "demo@spendly.com",
-        "member_since": "December 2026",
-    }
-    stats = {"total_spent": 5920.00, "transaction_count": 6, "top_category": "Shopping"}
-    transactions = [
-        {"date": "22 Dec 2026", "description": "Grocery run", "category": "Food", "amount": 850.00},
-        {"date": "18 Dec 2026", "description": "Electricity bill", "category": "Bills", "amount": 1450.00},
-        {"date": "15 Dec 2026", "description": "Metro card recharge", "category": "Transport", "amount": 500.00},
-        {"date": "11 Dec 2026", "description": "Pharmacy", "category": "Health", "amount": 320.00},
-        {"date": "07 Dec 2026", "description": "Movie tickets", "category": "Entertainment", "amount": 600.00},
-        {"date": "03 Dec 2026", "description": "Running shoes", "category": "Shopping", "amount": 2200.00},
-    ]
-    categories = [
-        {"name": "Shopping", "amount": 2200.00, "percent": 37},
-        {"name": "Bills", "amount": 1450.00, "percent": 24},
-        {"name": "Food", "amount": 850.00, "percent": 14},
-        {"name": "Entertainment", "amount": 600.00, "percent": 10},
-        {"name": "Transport", "amount": 500.00, "percent": 8},
-        {"name": "Health", "amount": 320.00, "percent": 5},
-    ]
+    user = get_user_by_id(session["user_id"])
+    if user is None:
+        # Clearing first stops /login sending the visitor straight back here.
+        session.clear()
+        return redirect(url_for("login"))
+
+    transactions = get_recent_transactions(session["user_id"])
+    stats = get_summary_stats(session["user_id"])
+    categories = get_category_breakdown(session["user_id"])
+
     return render_template(
         "profile.html",
         user=user,
@@ -145,6 +133,10 @@ def profile():
         categories=categories,
     )
 
+
+# ------------------------------------------------------------------ #
+# Placeholder routes                  #
+# ------------------------------------------------------------------ #
 
 @app.route("/expenses/add")
 def add_expense():

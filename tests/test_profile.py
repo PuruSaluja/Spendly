@@ -47,19 +47,35 @@ def test_profile_is_not_cached(client):
     assert client.get("/profile").headers["Cache-Control"] == "no-store"
 
 
+def add_expenses():
+    conn = db.get_db()
+    with conn:
+        conn.executemany(
+            "INSERT INTO expenses (user_id, amount, category, date, description) "
+            "SELECT id, ?, ?, ?, ? FROM users WHERE email = ?",
+            [
+                (750, "Shopping", "2026-12-03", "Shoes", "asha@example.com"),
+                (250, "Food", "2026-12-07", "Groceries", "asha@example.com"),
+            ],
+        )
+    conn.close()
+
+
 def test_profile_shows_user_and_totals(client):
+    add_expenses()
     sign_in(client)
     page = client.get("/profile").get_data(as_text=True)
-    for text in ("Demo User", "demo@spendly.com", "₹5,920.00", "Top category", "Shopping", "Sign out"):
+    for text in ("Asha Rao", "asha@example.com", "₹1,000.00", "Top category", '<span class="profile-value">Shopping</span>', "Sign out"):
         assert text in page
 
 
 def test_profile_lists_rows_and_bars(client):
+    add_expenses()
     sign_in(client)
     page = client.get("/profile").get_data(as_text=True)
-    assert page.count('<td role="cell" class="profile-date">') == 6
-    assert page.count("<progress") == 6
-    assert 'value="37"' in page
+    assert page.count('<td role="cell" class="profile-date">') == 2
+    assert page.count("<progress") == 2
+    assert 'value="75"' in page
 
 
 def test_profile_uses_its_own_stylesheet_without_inline_styles(client):
@@ -75,7 +91,7 @@ def test_profile_empty_messages(client):
     from app import app
 
     user = {"initials": "AR", "name": "Asha Rao", "email": "asha@example.com", "member_since": "December 2026"}
-    stats = {"total_spent": 0, "transaction_count": 0, "top_category": "None"}
+    stats = {"total_spent": 0, "transaction_count": 0, "top_category": "—"}
     with app.test_request_context("/profile"):
         page = render_template("profile.html", user=user, stats=stats, transactions=[], categories=[])
     assert "No transactions yet." in page
