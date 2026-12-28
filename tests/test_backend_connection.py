@@ -1,7 +1,7 @@
 import ast
 import re
 import sqlite3
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 import pytest
@@ -342,8 +342,8 @@ def test_query_helpers_with_hostile_user_id_return_nothing(users, bad_id):
 @pytest.mark.parametrize(
     "created_at, member_since",
     [
-        ("2025-12-31 23:59:59", "December 2025"),
-        ("2026-05-01 00:00:00", "May 2026"),
+        ("2025-12-15 12:00:00", "December 2025"),
+        ("2026-05-15 12:00:00", "May 2026"),
         ("2026-09-09 09:09:09", "September 2026"),
     ],
 )
@@ -351,6 +351,24 @@ def test_get_user_member_since_is_month_and_year_of_created_at(users, created_at
     run_sql("UPDATE users SET created_at = ? WHERE id = ?", (created_at, users["empty"]))
 
     assert get_user_by_id(users["empty"])["member_since"] == member_since
+
+
+@pytest.mark.parametrize(
+    "created_at",
+    # One end of a month catches time zones ahead of UTC, the other behind.
+    ["2025-12-31 23:59:59", "2026-01-01 00:00:00"],
+)
+def test_get_user_member_since_converts_utc_to_local_time(users, created_at):
+    run_sql(
+        "UPDATE users SET created_at = ? WHERE id = ?",
+        (created_at, users["empty"]),
+    )
+    utc_time = datetime.fromisoformat(created_at).replace(tzinfo=timezone.utc)
+    local = utc_time.astimezone()
+
+    member_since = get_user_by_id(users["empty"])["member_since"]
+
+    assert member_since == local.strftime("%B %Y")
 
 
 def test_get_user_initials_with_extra_spaces_uses_first_and_last_word(users):

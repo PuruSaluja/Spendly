@@ -76,6 +76,9 @@ pip install -r requirements.txt
 # Run dev server (port 5001)
 python app.py
 
+# With auto-reload and debug mode while developing (PowerShell)
+$env:FLASK_DEBUG="1"; python app.py
+
 # Run all tests
 pytest
 

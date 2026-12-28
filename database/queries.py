@@ -1,6 +1,6 @@
 """Read queries for the profile page."""
 
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 
 from database.db import get_db
 
@@ -18,12 +18,16 @@ def get_user_by_id(user_id):
     if user is None:
         return None
 
+    # SQLite's datetime('now') is UTC, so convert before picking the month.
+    created_at = datetime.fromisoformat(user["created_at"])
+    created_at = created_at.replace(tzinfo=timezone.utc).astimezone()
+
     words = user["name"].split()
     initials = "".join(word[0] for word in words[:1] + words[1:][-1:])
     return {
         "name": user["name"],
         "email": user["email"],
-        "member_since": datetime.fromisoformat(user["created_at"]).strftime("%B %Y"),
+        "member_since": created_at.strftime("%B %Y"),
         "initials": initials.upper(),
     }
 
