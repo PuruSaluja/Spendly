@@ -154,4 +154,5 @@ def delete_expense(id):
 
 
 if __name__ == "__main__":
-    app.run(debug=True, port=5001)
+    # Debug mode can run code from the browser, so it is off unless asked for.
+    app.run(debug=os.environ.get("FLASK_DEBUG") == "1", port=5001)
