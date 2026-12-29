@@ -11,6 +11,10 @@
 <section class="profile-section">
     <div class="profile-container">
 
+        {% for message in get_flashed_messages(category_filter=["success"]) %}
+        <p class="profile-success" role="status">{{ message }}</p>
+        {% endfor %}
+
         <div class="profile-card profile-user">
             <div class="profile-avatar" aria-hidden="true">{{ user.initials }}</div>
             <div class="profile-user-info">
@@ -18,11 +22,12 @@
                 <p class="profile-email">{{ user.email }}</p>
                 <p class="profile-since">Member since {{ user.member_since }}</p>
             </div>
+            <a class="btn-primary profile-add" href="{{ url_for('add_expense') }}">Add expense</a>
         </div>
 
         {% set is_custom = date_from and not (presets|default([])|selectattr("active")|list) %}
         <div class="profile-card profile-filter">
-            {% for message in get_flashed_messages() %}
+            {% for message in get_flashed_messages(category_filter=["message"]) %}
             <p class="profile-filter-error" role="alert">{{ message }}</p>
             {% endfor %}
             <nav class="profile-presets" aria-label="Quick date ranges">
