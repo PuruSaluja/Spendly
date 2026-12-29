@@ -100,7 +100,7 @@ def build_presets(today, date_from, date_to):
 def no_store_private_pages(response):
     # Makes the Back button ask the server again instead of showing a saved
     # copy of a sign-in form or of a signed-out user's profile.
-    if request.endpoint in ("login", "register", "profile"):
+    if request.endpoint in ("login", "register", "profile", "analytics"):
         response.headers["Cache-Control"] = "no-store"
     return response
 
@@ -205,6 +205,18 @@ def profile():
         date_from=date_from,
         date_to=date_to,
     )
+
+
+@app.route("/analytics")
+def analytics():
+    if not session.get("user_id"):
+        return redirect(url_for("login"))
+
+    if get_user_by_id(session["user_id"]) is None:
+        session.clear()
+        return redirect(url_for("login"))
+
+    return render_template("analytics.html")
 
 
 # ------------------------------------------------------------------ #

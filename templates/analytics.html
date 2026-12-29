@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}Analytics — Spendly{% endblock %}
+
+{% block head %}
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Lora:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/analytics.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="soon-page">
+    <div class="soon-backdrop">
+        <img class="soon-art soon-glow-green" src="{{ url_for('static', filename='img/analytics/glow-green.svg') }}" alt="">
+        <img class="soon-art soon-glow-ivory" src="{{ url_for('static', filename='img/analytics/glow-ivory.svg') }}" alt="">
+        <img class="soon-art soon-contours" src="{{ url_for('static', filename='img/analytics/contour-lines.svg') }}" alt="">
+
+        <div class="soon-card">
+            <div class="soon-clock" aria-hidden="true">
+                <img class="soon-art soon-rings" src="{{ url_for('static', filename='img/analytics/orbital-rings.svg') }}" alt="">
+                <div class="soon-medallion">
+                    <img src="{{ url_for('static', filename='img/analytics/clock.svg') }}" alt="">
+                </div>
+            </div>
+
+            <div class="soon-message">
+                <p class="soon-badge">
+                    <img src="{{ url_for('static', filename='img/analytics/progress-dots.svg') }}" alt="">
+                    IN DEVELOPMENT
+                </p>
+                <h1 class="soon-title">Coming soon</h1>
+                <p class="soon-text">We’re working on this feature. Check back soon for updates.</p>
+            </div>
+
+            <div class="soon-release">
+                <span class="soon-calendar">
+                    <img src="{{ url_for('static', filename='img/analytics/calendar.svg') }}" alt="">
+                </span>
+                <div>
+                    <p class="soon-release-label">ESTIMATED RELEASE</p>
+                    <p class="soon-release-value">To be announced</p>
+                </div>
+            </div>
+        </div>
+
+        <a class="soon-back" href="{{ url_for('profile') }}">
+            <img src="{{ url_for('static', filename='img/analytics/back-arrow.svg') }}" alt="">
+            Back to dashboard
+        </a>
+    </div>
+</section>
+{% endblock %}

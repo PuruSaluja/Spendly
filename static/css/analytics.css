@@ -1,0 +1,166 @@
+/* Analytics "Coming soon" page, from the Figma frame */
+
+.soon-page {
+    padding: 36px 38px;
+    background: #f6f7f4;
+    font-family: 'Inter', var(--font-body);
+}
+
+.soon-backdrop {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 21px;
+    max-width: 982px;
+    min-height: 656px;
+    margin: 0 auto;
+    padding: 32px 16px;
+    border: 1px solid #e0e8dc;
+    border-radius: 24px;
+    background: linear-gradient(#f2f6ed, #e7eee4);
+}
+
+.soon-art { position: absolute; pointer-events: none; }
+.soon-glow-green { top: -233px; right: -101px; }
+.soon-glow-ivory { top: 293px; left: -193px; }
+.soon-contours { top: -1px; left: 50%; transform: translateX(-50%); }
+
+.soon-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 22px;
+    width: 100%;
+    max-width: 540px;
+    padding: 32px 42px;
+    background: #fff;
+    border: 1px solid #e5ebe1;
+    border-radius: 26px;
+    filter: drop-shadow(0 3px 5px #2d4a3e0d) drop-shadow(0 18px 20px #2d4a3e1c);
+}
+
+.soon-clock {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 252px;
+    max-width: 100%;
+    height: 132px;
+}
+
+.soon-rings { top: 0; left: 50%; transform: translateX(-50%); }
+
+.soon-medallion {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 98px;
+    height: 98px;
+    border: 1px solid #527463;
+    border-radius: 49px;
+    background: linear-gradient(#3e6253, #28483b);
+    box-shadow: 0 3px 8px #203e3233, 0 5px 22px #79a48378;
+}
+
+.soon-message {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 11px;
+    width: 100%;
+    text-align: center;
+}
+
+.soon-badge {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 11px;
+    border-radius: 20px;
+    background: #edf4e9;
+    color: #345744;
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 14px;
+    letter-spacing: 1.3px;
+}
+
+.soon-title {
+    font-family: 'Lora', var(--font-display);
+    font-size: 55px;
+    font-weight: 400;
+    line-height: 62px;
+    letter-spacing: -2.8px;
+    color: #2d4a3e;
+}
+
+.soon-text {
+    max-width: 350px;
+    color: #53675b;
+    font-size: 16px;
+    line-height: 25px;
+}
+
+.soon-release {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 12px 15px;
+    background: #f3f7ef;
+    border: 1px solid #e3ebdd;
+    border-radius: 12px;
+    font-weight: 600;
+}
+
+.soon-calendar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 35px;
+    height: 35px;
+    border-radius: 8px;
+    background: #e4eede;
+}
+
+.soon-release-label {
+    color: #506b58;
+    font-size: 10px;
+    line-height: 14px;
+    letter-spacing: 1.15px;
+}
+
+.soon-release-value {
+    color: #2d4a3e;
+    font-size: 14px;
+    line-height: 19px;
+}
+
+.soon-back {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 11px;
+    border-radius: 7px;
+    color: #345744;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 19px;
+}
+
+@media (max-width: 1060px) {
+    .soon-contours { display: none; }
+}
+
+@media (max-width: 600px) {
+    .soon-page { padding: 16px; }
+    .soon-card { padding: 28px 20px; }
+    .soon-title { font-size: 42px; line-height: 50px; letter-spacing: -2px; }
+}

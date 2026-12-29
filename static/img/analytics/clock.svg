@@ -1,0 +1,12 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="68" height="68" viewBox="0 0 68 68" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Clock icon">
+<path id="Vector" d="M65.5 34C65.5 51.397 51.397 65.5 34 65.5C16.603 65.5 2.5 51.397 2.5 34C2.5 16.603 16.603 2.5 34 2.5C51.397 2.5 65.5 16.603 65.5 34Z" stroke-width="0.8" stroke="#8EAD95"/>
+<path id="Vector_2" d="M59.5 34C59.5 48.0833 48.0833 59.5 34 59.5C19.9167 59.5 8.5 48.0833 8.5 34C8.5 19.9167 19.9167 8.5 34 8.5C48.0833 8.5 59.5 19.9167 59.5 34Z" stroke-width="0.7" stroke="#B8D2B7" stroke-opacity="0.36"/>
+<g id="Vector_3">
+<path d="M34 8.5V12.5ZM59.5 34H55.5ZM34 59.5V55.5ZM8.5 34H12.5Z" fill="black"/>
+<path d="M34 8.5V12.5M59.5 34H55.5M34 59.5V55.5M8.5 34H12.5" stroke-width="1.4" stroke-linecap="round" stroke="#CEE2B6"/>
+</g>
+<path id="Vector_4" d="M34 20V34L44 40" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" stroke="#E2F2CD"/>
+<path id="Vector_5" d="M34 36.7C35.4912 36.7 36.7 35.4912 36.7 34C36.7 32.5088 35.4912 31.3 34 31.3C32.5088 31.3 31.3 32.5088 31.3 34C31.3 35.4912 32.5088 36.7 34 36.7Z" fill="#E2F2CD"/>
+</g>
+</svg>
