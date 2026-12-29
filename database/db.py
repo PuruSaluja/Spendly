@@ -59,6 +59,21 @@ def verify_user(email, password):
     return user
 
 
+def create_expense(user_id, amount, category, date, description):
+    """Insert an expense and return its new id."""
+    conn = get_db()
+    try:
+        with conn:
+            cur = conn.execute(
+                "INSERT INTO expenses (user_id, amount, category, date, description) "
+                "VALUES (?, ?, ?, ?, ?)",
+                (user_id, amount, category, date, description),
+            )
+        return cur.lastrowid
+    finally:
+        conn.close()
+
+
 def init_db():
     """Create all tables if they do not already exist."""
     conn = get_db()

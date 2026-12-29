@@ -1,4 +1,5 @@
 import calendar
+import math
 import os
 import secrets
 from datetime import date, datetime
@@ -14,6 +15,8 @@ from flask import (
 )
 
 from database.db import (  # noqa: F401
+    CATEGORIES,
+    create_expense,
     create_user,
     get_db,
     init_db,
@@ -93,6 +96,43 @@ def build_presets(today, date_from, date_to):
 
 
 # ------------------------------------------------------------------ #
+# Expense form                                                        #
+# ------------------------------------------------------------------ #
+
+def read_expense_form(form, today):
+    """Return (values, None) for a valid expense, or (None, error message)."""
+    amount_error = "Enter an amount from 0.01 to 10,000,000."
+    try:
+        amount = float(form["amount"])
+    except ValueError:
+        return None, amount_error
+    # float() also accepts "nan" and "inf".
+    if not math.isfinite(amount):
+        return None, amount_error
+    amount = round(amount, 2)
+    if not 0.01 <= amount <= 10_000_000:
+        return None, amount_error
+
+    if form["category"] not in CATEGORIES:
+        return None, "Choose a category."
+
+    day = parse_date(form["date"])
+    if day is None or day > today:
+        return None, "Enter a valid date that is not in the future."
+
+    if len(form["description"]) > 200:
+        return None, "Description must be 200 characters or fewer."
+
+    values = {
+        "amount": amount,
+        "category": form["category"],
+        "date": day,
+        "description": form["description"] or None,
+    }
+    return values, None
+
+
+# ------------------------------------------------------------------ #
 # Routes                                                              #
 # ------------------------------------------------------------------ #
 
@@ -100,7 +140,9 @@ def build_presets(today, date_from, date_to):
 def no_store_private_pages(response):
     # Makes the Back button ask the server again instead of showing a saved
     # copy of a sign-in form or of a signed-out user's profile.
-    if request.endpoint in ("login", "register", "profile", "analytics"):
+    if request.endpoint in (
+        "login", "register", "profile", "analytics", "add_expense"
+    ):
         response.headers["Cache-Control"] = "no-store"
     return response
 
@@ -219,13 +261,40 @@ def analytics():
     return render_template("analytics.html")
 
 
+@app.route("/expenses/add", methods=["GET", "POST"])
+def add_expense():
+    if not session.get("user_id"):
+        return redirect(url_for("login"))
+
+    if get_user_by_id(session["user_id"]) is None:
+        session.clear()
+        return redirect(url_for("login"))
+
+    today = date.today().isoformat()
+    form = {"date": today}
+    error = None
+
+    if request.method == "POST":
+        fields = ("amount", "category", "date", "description")
+        form = {name: request.form.get(name, "").strip() for name in fields}
+        values, error = read_expense_form(form, today)
+        if error is None:
+            create_expense(session["user_id"], **values)
+            flash("Expense added.", "success")
+            return redirect(url_for("profile"))
+
+    return render_template(
+        "add_expense.html",
+        categories=CATEGORIES,
+        today=today,
+        form=form,
+        error=error,
+    )
+
+
 # ------------------------------------------------------------------ #
 # Placeholder routes                  #
 # ------------------------------------------------------------------ #
-
-@app.route("/expenses/add")
-def add_expense():
-    return "Add expense — coming soon"
 
 
 @app.route("/expenses/<int:id>/edit")

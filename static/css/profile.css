@@ -97,6 +97,17 @@
 .profile-custom-toggle { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .profile-custom-label { display: none; justify-self: start; }
 
+.profile-add { margin-left: auto; white-space: nowrap; }
+
+.profile-success {
+    padding: 0.6rem 0.9rem;
+    border: 1px solid var(--accent);
+    border-radius: var(--radius-sm);
+    background: var(--accent-light);
+    color: var(--accent);
+    font-size: 0.85rem;
+}
+
 .profile-filter-error {
     padding: 0.6rem 0.9rem;
     border: 1px solid var(--danger);
@@ -191,7 +202,10 @@
 @media (max-width: 600px) {
     .profile-section { padding: 2rem 1rem; }
     .profile-card { padding: 1rem; }
-    .profile-user { gap: 1rem; }
+    .profile-user { gap: 1rem; flex-wrap: wrap; }
+    /* Keeps a long email beside the avatar and drops the button below. */
+    .profile-user-info { flex: 1; }
+    .profile-add { width: 100%; text-align: center; }
     .profile-avatar { width: 56px; height: 56px; font-size: 1.25rem; }
     .profile-name { font-size: 1.5rem; }
 

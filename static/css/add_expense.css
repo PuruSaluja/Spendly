@@ -1,0 +1,23 @@
+/* Add expense page. The form reuses the auth-* and form-* styles in style.css. */
+
+/* A select and a date field do not size like text inputs on their own. */
+.expense-card select.form-input,
+.expense-card input[type="date"] {
+    min-width: 0;
+    height: 2.75rem;
+}
+
+.expense-cancel {
+    display: block;
+    margin-top: 1rem;
+    text-align: center;
+    font-size: 0.9rem;
+    color: var(--ink-muted);
+}
+
+.expense-cancel:hover { color: var(--accent); }
+
+@media (max-width: 400px) {
+    .expense-section { padding: 2rem 1rem; }
+    .expense-card { padding: 1.25rem; }
+}
