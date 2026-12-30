@@ -127,6 +127,7 @@ def test_transactions_are_newest_first_and_formatted(users):
     rows = get_recent_transactions(users["empty"])
 
     assert [row["description"] for row in rows] == ["newest entry", "newer", "older"]
+    assert rows[2].pop("id") > 0
     assert rows[2] == {
         "date": "07 Dec 2026",
         "description": "older",
