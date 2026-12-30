@@ -43,6 +43,7 @@ with app.app_context():
 # Date filter                                                         #
 # ------------------------------------------------------------------ #
 
+
 def parse_date(value):
     """Return value as a YYYY-MM-DD string, or None if it is not a date."""
     try:
@@ -99,6 +100,7 @@ def build_presets(today, date_from, date_to):
 # Expense form                                                        #
 # ------------------------------------------------------------------ #
 
+
 def read_expense_form(form, today):
     """Return (values, None) for a valid expense, or (None, error message)."""
     amount_error = "Enter an amount from 0.01 to 10,000,000."
@@ -136,13 +138,12 @@ def read_expense_form(form, today):
 # Routes                                                              #
 # ------------------------------------------------------------------ #
 
+
 @app.after_request
 def no_store_private_pages(response):
     # Makes the Back button ask the server again instead of showing a saved
     # copy of a sign-in form or of a signed-out user's profile.
-    if request.endpoint in (
-        "login", "register", "profile", "analytics", "add_expense"
-    ):
+    if request.endpoint in ("login", "register", "profile", "analytics", "add_expense"):
         response.headers["Cache-Control"] = "no-store"
     return response
 

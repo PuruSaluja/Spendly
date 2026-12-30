@@ -48,9 +48,7 @@ def verify_user(email, password):
     """Return the user row if the email and password match, otherwise None."""
     conn = get_db()
     try:
-        user = conn.execute(
-            "SELECT * FROM users WHERE email = ?", (email,)
-        ).fetchone()
+        user = conn.execute("SELECT * FROM users WHERE email = ?", (email,)).fetchone()
     finally:
         conn.close()
 
@@ -79,8 +77,7 @@ def init_db():
     conn = get_db()
     try:
         with conn:
-            conn.execute(
-                """
+            conn.execute("""
                 CREATE TABLE IF NOT EXISTS users (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
                     name TEXT NOT NULL,
@@ -88,10 +85,8 @@ def init_db():
                     password_hash TEXT NOT NULL,
                     created_at TEXT DEFAULT (datetime('now'))
                 )
-                """
-            )
-            conn.execute(
-                """
+                """)
+            conn.execute("""
                 CREATE TABLE IF NOT EXISTS expenses (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
                     user_id INTEGER NOT NULL REFERENCES users(id),
@@ -101,8 +96,7 @@ def init_db():
                     description TEXT,
                     created_at TEXT DEFAULT (datetime('now'))
                 )
-                """
-            )
+                """)
     finally:
         conn.close()
 

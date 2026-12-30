@@ -54,6 +54,7 @@ def add_expense(user_id, amount, day, description, category="Food"):
 
 # User details
 
+
 def test_user_details(users):
     run_sql(
         "UPDATE users SET created_at = ? WHERE id = ?",
@@ -80,6 +81,7 @@ def test_user_missing(users):
 
 
 # Summary stats
+
 
 def test_stats_for_demo_user(users):
     stats = get_summary_stats(users["demo"])
@@ -115,6 +117,7 @@ def test_stats_and_breakdown_agree_on_a_tie(users):
 
 
 # Transaction history
+
 
 def test_transactions_are_newest_first_and_formatted(users):
     add_expense(users["empty"], 10, "2026-12-07", "older")
@@ -152,11 +155,18 @@ def test_transactions_with_no_expenses(users):
 
 # Category breakdown
 
+
 def test_breakdown_for_demo_user(users):
     rows = get_category_breakdown(users["demo"])
 
     assert [row["name"] for row in rows] == [
-        "Bills", "Shopping", "Food", "Health", "Entertainment", "Transport", "Other",
+        "Bills",
+        "Shopping",
+        "Food",
+        "Health",
+        "Entertainment",
+        "Transport",
+        "Other",
     ]
     assert [row["percent"] for row in rows] == [31, 24, 19, 10, 7, 5, 4]
     assert rows[0]["amount"] == pytest.approx(120)
@@ -176,6 +186,7 @@ def test_breakdown_with_no_expenses(users):
 
 
 # The page
+
 
 def sign_in(client, email, password):
     client.post("/login", data={"email": email, "password": password})
@@ -212,7 +223,13 @@ def test_route_demo_user(client):
     assert '<span class="profile-value">Bills</span>' in page
     assert page.count('<td role="cell" class="profile-date">') == 8
     assert re.findall(r'<progress[^>]*aria-label="(\w+)"', page) == [
-        "Bills", "Shopping", "Food", "Health", "Entertainment", "Transport", "Other",
+        "Bills",
+        "Shopping",
+        "Food",
+        "Health",
+        "Entertainment",
+        "Transport",
+        "Other",
     ]
 
 
@@ -249,6 +266,7 @@ def test_route_new_user_sees_nothing_from_others(client):
 
 # Helpers for the checks below
 
+
 def fetch_all(sql, params=()):
     conn = db.get_db()
     try:
@@ -281,8 +299,11 @@ HELPERS = [
 
 # Query helper rules
 
+
 @pytest.mark.parametrize("helper", HELPERS)
-def test_query_helper_after_return_has_closed_its_connection(users, monkeypatch, helper):
+def test_query_helper_after_return_has_closed_its_connection(
+    users, monkeypatch, helper
+):
     opened = []
     real_get_db = db.get_db
 
@@ -339,6 +360,7 @@ def test_query_helpers_with_hostile_user_id_return_nothing(users, bad_id):
 
 # User details
 
+
 @pytest.mark.parametrize(
     "created_at, member_since",
     [
@@ -347,8 +369,12 @@ def test_query_helpers_with_hostile_user_id_return_nothing(users, bad_id):
         ("2026-09-09 09:09:09", "September 2026"),
     ],
 )
-def test_get_user_member_since_is_month_and_year_of_created_at(users, created_at, member_since):
-    run_sql("UPDATE users SET created_at = ? WHERE id = ?", (created_at, users["empty"]))
+def test_get_user_member_since_is_month_and_year_of_created_at(
+    users, created_at, member_since
+):
+    run_sql(
+        "UPDATE users SET created_at = ? WHERE id = ?", (created_at, users["empty"])
+    )
 
     assert get_user_by_id(users["empty"])["member_since"] == member_since
 
@@ -372,12 +398,16 @@ def test_get_user_member_since_converts_utc_to_local_time(users, created_at):
 
 
 def test_get_user_initials_with_extra_spaces_uses_first_and_last_word(users):
-    run_sql("UPDATE users SET name = ? WHERE id = ?", ("  mary   jane   watson  ", users["empty"]))
+    run_sql(
+        "UPDATE users SET name = ? WHERE id = ?",
+        ("  mary   jane   watson  ", users["empty"]),
+    )
 
     assert get_user_by_id(users["empty"])["initials"] == "MW"
 
 
 # Totals, history and breakdown
+
 
 def test_get_stats_with_more_than_ten_expenses_counts_all_of_them(users):
     for day in range(1, 13):
@@ -396,7 +426,9 @@ def test_get_transactions_over_the_limit_keeps_the_newest_by_date(users):
 
     rows = get_recent_transactions(users["empty"])
 
-    assert [row["description"] for row in rows] == [str(day) for day in range(12, 2, -1)]
+    assert [row["description"] for row in rows] == [
+        str(day) for day in range(12, 2, -1)
+    ]
 
 
 def test_get_transactions_across_years_are_ordered_by_real_date(users):
@@ -406,7 +438,11 @@ def test_get_transactions_across_years_are_ordered_by_real_date(users):
 
     rows = get_recent_transactions(users["empty"])
 
-    assert [row["date"] for row in rows] == ["01 Feb 2026", "15 Jan 2026", "31 Dec 2025"]
+    assert [row["date"] for row in rows] == [
+        "01 Feb 2026",
+        "15 Jan 2026",
+        "31 Dec 2025",
+    ]
 
 
 @pytest.mark.parametrize(
@@ -419,7 +455,9 @@ def test_get_transactions_across_years_are_ordered_by_real_date(users):
         ({"Bills": 406, "Food": 297, "Health": 297}, [40, 30, 30]),
     ],
 )
-def test_get_breakdown_with_rounding_remainder_adjusts_the_largest(users, amounts, percents):
+def test_get_breakdown_with_rounding_remainder_adjusts_the_largest(
+    users, amounts, percents
+):
     for category, amount in amounts.items():
         add_expense(users["empty"], amount, "2026-12-01", "x", category)
 
@@ -463,14 +501,19 @@ def test_query_helpers_with_two_users_return_only_their_own_data(users):
         "transaction_count": 1,
         "top_category": "Other",
     }
-    assert [row["description"] for row in get_recent_transactions(users["empty"])] == ["asha only"]
+    assert [row["description"] for row in get_recent_transactions(users["empty"])] == [
+        "asha only"
+    ]
     assert [row["amount"] for row in get_category_breakdown(users["empty"])] == [999]
     assert get_summary_stats(users["demo"])["total_spent"] == pytest.approx(373.54)
     assert get_summary_stats(users["demo"])["transaction_count"] == 8
-    assert "asha only" not in [row["description"] for row in get_recent_transactions(users["demo"])]
+    assert "asha only" not in [
+        row["description"] for row in get_recent_transactions(users["demo"])
+    ]
 
 
 # Route: session
+
 
 def test_route_missing_user_clears_whole_session_without_looping(client):
     with client.session_transaction() as session:
@@ -510,6 +553,7 @@ def test_route_after_sign_out_is_redirected_to_login(client):
 
 # Route: what the page shows
 
+
 def test_route_demo_user_shows_initials(client):
     page = profile_page(client, "demo@spendly.com", "demo123")
 
@@ -527,9 +571,13 @@ def test_route_shows_member_since_from_created_at(client, users):
 
 def test_route_demo_user_lists_eight_dates_newest_first(client, users):
     stored = fetch_all(
-        "SELECT date FROM expenses WHERE user_id = ? ORDER BY date DESC", (users["demo"],)
+        "SELECT date FROM expenses WHERE user_id = ? ORDER BY date DESC",
+        (users["demo"],),
     )
-    expected = [datetime.strptime(row["date"], "%Y-%m-%d").strftime("%d %b %Y") for row in stored]
+    expected = [
+        datetime.strptime(row["date"], "%Y-%m-%d").strftime("%d %b %Y")
+        for row in stored
+    ]
 
     page = profile_page(client, "demo@spendly.com", "demo123")
 
@@ -540,12 +588,17 @@ def test_route_demo_user_lists_eight_dates_newest_first(client, users):
 def test_route_demo_user_shows_every_amount_in_rupees(client, users):
     amounts = [
         row["amount"]
-        for row in fetch_all("SELECT amount FROM expenses WHERE user_id = ?", (users["demo"],))
+        for row in fetch_all(
+            "SELECT amount FROM expenses WHERE user_id = ?", (users["demo"],)
+        )
     ]
-    amounts += [row["total"] for row in fetch_all(
-        "SELECT SUM(amount) AS total FROM expenses WHERE user_id = ? GROUP BY category",
-        (users["demo"],),
-    )]
+    amounts += [
+        row["total"]
+        for row in fetch_all(
+            "SELECT SUM(amount) AS total FROM expenses WHERE user_id = ? GROUP BY category",
+            (users["demo"],),
+        )
+    ]
 
     page = profile_page(client, "demo@spendly.com", "demo123")
 
@@ -563,12 +616,15 @@ def test_route_demo_user_percentages_sum_to_100(client):
 
 
 def test_route_newly_registered_user_sees_empty_profile(client):
-    client.post("/register", data={
-        "name": "Ravi Kumar",
-        "email": "ravi@example.com",
-        "password": "secret123",
-        "confirm_password": "secret123",
-    })
+    client.post(
+        "/register",
+        data={
+            "name": "Ravi Kumar",
+            "email": "ravi@example.com",
+            "password": "secret123",
+            "confirm_password": "secret123",
+        },
+    )
     (row,) = fetch_all("SELECT id FROM users WHERE email = ?", ("ravi@example.com",))
 
     page = profile_page(client, "ravi@example.com", "secret123")
@@ -583,7 +639,9 @@ def test_route_newly_registered_user_sees_empty_profile(client):
     assert fetch_all("SELECT * FROM expenses WHERE user_id = ?", (row["id"],)) == []
 
 
-@pytest.mark.parametrize("query", ["", "?user_id={demo}", "?id={demo}", "?user_id=1+OR+1%3D1"])
+@pytest.mark.parametrize(
+    "query", ["", "?user_id={demo}", "?id={demo}", "?user_id=1+OR+1%3D1"]
+)
 def test_route_with_another_users_id_in_query_shows_only_own_data(client, users, query):
     add_expense(users["empty"], 42, "2026-12-01", "asha only")
     sign_in(client, "asha@example.com", "secret123")
