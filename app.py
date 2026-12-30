@@ -6,6 +6,7 @@ from datetime import date, datetime
 
 from flask import (
     Flask,
+    abort,
     flash,
     redirect,
     render_template,
@@ -19,8 +20,10 @@ from database.db import (  # noqa: F401
     create_expense,
     create_user,
     get_db,
+    get_expense,
     init_db,
     seed_db,
+    update_expense,
     verify_user,
 )
 from database.queries import (
@@ -42,6 +45,7 @@ with app.app_context():
 # ------------------------------------------------------------------ #
 # Date filter                                                         #
 # ------------------------------------------------------------------ #
+
 
 def parse_date(value):
     """Return value as a YYYY-MM-DD string, or None if it is not a date."""
@@ -99,6 +103,7 @@ def build_presets(today, date_from, date_to):
 # Expense form                                                        #
 # ------------------------------------------------------------------ #
 
+
 def read_expense_form(form, today):
     """Return (values, None) for a valid expense, or (None, error message)."""
     amount_error = "Enter an amount from 0.01 to 10,000,000."
@@ -136,13 +141,13 @@ def read_expense_form(form, today):
 # Routes                                                              #
 # ------------------------------------------------------------------ #
 
+
 @app.after_request
 def no_store_private_pages(response):
     # Makes the Back button ask the server again instead of showing a saved
     # copy of a sign-in form or of a signed-out user's profile.
-    if request.endpoint in (
-        "login", "register", "profile", "analytics", "add_expense"
-    ):
+    private = ("login", "register", "profile", "analytics")
+    if request.endpoint in private + ("add_expense", "edit_expense"):
         response.headers["Cache-Control"] = "no-store"
     return response
 
@@ -292,14 +297,51 @@ def add_expense():
     )
 
 
+@app.route("/expenses/<int:id>/edit", methods=["GET", "POST"])
+def edit_expense(id):
+    if not session.get("user_id"):
+        return redirect(url_for("login"))
+
+    if get_user_by_id(session["user_id"]) is None:
+        session.clear()
+        return redirect(url_for("login"))
+
+    # Someone else's expense looks the same as a missing one.
+    expense = get_expense(id, session["user_id"])
+    if expense is None:
+        abort(404)
+
+    today = date.today().isoformat()
+    form = {
+        "amount": f"{expense['amount']:.2f}",
+        "category": expense["category"],
+        "date": expense["date"],
+        "description": expense["description"] or "",
+    }
+    error = None
+
+    if request.method == "POST":
+        fields = ("amount", "category", "date", "description")
+        form = {name: request.form.get(name, "").strip() for name in fields}
+        values, error = read_expense_form(form, today)
+        if error is None:
+            update_expense(id, session["user_id"], **values)
+            flash("Expense updated.", "success")
+            return redirect(url_for("profile"))
+
+    return render_template(
+        "edit_expense.html",
+        expense_id=id,
+        categories=CATEGORIES,
+        today=today,
+        form=form,
+        error=error,
+    )
+
+
 # ------------------------------------------------------------------ #
 # Placeholder routes                  #
 # ------------------------------------------------------------------ #
-
-
-@app.route("/expenses/<int:id>/edit")
-def edit_expense(id):
-    return "Edit expense — coming soon"
 
 
 @app.route("/expenses/<int:id>/delete")

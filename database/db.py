@@ -48,9 +48,7 @@ def verify_user(email, password):
     """Return the user row if the email and password match, otherwise None."""
     conn = get_db()
     try:
-        user = conn.execute(
-            "SELECT * FROM users WHERE email = ?", (email,)
-        ).fetchone()
+        user = conn.execute("SELECT * FROM users WHERE email = ?", (email,)).fetchone()
     finally:
         conn.close()
 
@@ -74,13 +72,43 @@ def create_expense(user_id, amount, category, date, description):
         conn.close()
 
 
+def get_expense(expense_id, user_id):
+    """Return the user's expense row, or None if they have no such expense."""
+    # A URL can carry an id too big for SQLite, which would raise, not miss.
+    if isinstance(expense_id, int) and expense_id > 2**63 - 1:
+        return None
+
+    conn = get_db()
+    try:
+        return conn.execute(
+            "SELECT id, amount, category, date, description FROM expenses "
+            "WHERE id = ? AND user_id = ?",
+            (expense_id, user_id),
+        ).fetchone()
+    finally:
+        conn.close()
+
+
+def update_expense(expense_id, user_id, amount, category, date, description):
+    """Change one of the user's expenses."""
+    conn = get_db()
+    try:
+        with conn:
+            conn.execute(
+                "UPDATE expenses SET amount = ?, category = ?, date = ?, "
+                "description = ? WHERE id = ? AND user_id = ?",
+                (amount, category, date, description, expense_id, user_id),
+            )
+    finally:
+        conn.close()
+
+
 def init_db():
     """Create all tables if they do not already exist."""
     conn = get_db()
     try:
         with conn:
-            conn.execute(
-                """
+            conn.execute("""
                 CREATE TABLE IF NOT EXISTS users (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
                     name TEXT NOT NULL,
@@ -88,10 +116,8 @@ def init_db():
                     password_hash TEXT NOT NULL,
                     created_at TEXT DEFAULT (datetime('now'))
                 )
-                """
-            )
-            conn.execute(
-                """
+                """)
+            conn.execute("""
                 CREATE TABLE IF NOT EXISTS expenses (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
                     user_id INTEGER NOT NULL REFERENCES users(id),
@@ -101,8 +127,7 @@ def init_db():
                     description TEXT,
                     created_at TEXT DEFAULT (datetime('now'))
                 )
-                """
-            )
+                """)
     finally:
         conn.close()
 

@@ -82,15 +82,21 @@
                         <th role="columnheader" scope="col">Description</th>
                         <th role="columnheader" scope="col">Category</th>
                         <th role="columnheader" scope="col" class="profile-amount">Amount</th>
+                        <th role="columnheader" scope="col" class="profile-actions">Actions</th>
                     </tr>
                 </thead>
                 <tbody role="rowgroup">
                     {% for item in transactions %}
                     <tr role="row">
-                        <td role="cell" class="profile-date">{{ item.date }}</td>
-                        <td role="cell" class="profile-description">{{ item.description }}</td>
-                        <td role="cell" class="profile-category"><span class="badge cat-{{ item.category|lower }}">{{ item.category }}</span></td>
-                        <td role="cell" class="profile-amount">₹{{ "{:,.2f}".format(item.amount) }}</td>
+                        <td role="cell" class="profile-date"><span id="date-{{ item.id }}">{{ item.date }}</span></td>
+                        <td role="cell" class="profile-description" id="desc-{{ item.id }}">{{ item.description }}</td>
+                        <td role="cell" class="profile-category" id="cat-{{ item.id }}"><span class="badge cat-{{ item.category|lower }}">{{ item.category }}</span></td>
+                        <td role="cell" class="profile-amount" id="amount-{{ item.id }}">₹{{ "{:,.2f}".format(item.amount) }}</td>
+                        <td role="cell" class="profile-actions">
+                            <!-- Named by the row's own text, so screen readers can tell the links apart. -->
+                            <a class="profile-edit" id="edit-{{ item.id }}" href="{{ url_for('edit_expense', id=item.id) }}"
+                               aria-labelledby="edit-{{ item.id }} desc-{{ item.id }} cat-{{ item.id }} date-{{ item.id }} amount-{{ item.id }}">Edit</a>
+                        </td>
                     </tr>
                     {% endfor %}
                 </tbody>
