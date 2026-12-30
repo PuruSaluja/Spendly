@@ -93,9 +93,14 @@
                         <td role="cell" class="profile-category" id="cat-{{ item.id }}"><span class="badge cat-{{ item.category|lower }}">{{ item.category }}</span></td>
                         <td role="cell" class="profile-amount" id="amount-{{ item.id }}">₹{{ "{:,.2f}".format(item.amount) }}</td>
                         <td role="cell" class="profile-actions">
-                            <!-- Named by the row's own text, so screen readers can tell the links apart. -->
+                            <!-- Named by the row's own text, so screen readers can tell the controls apart. -->
                             <a class="profile-edit" id="edit-{{ item.id }}" href="{{ url_for('edit_expense', id=item.id) }}"
                                aria-labelledby="edit-{{ item.id }} desc-{{ item.id }} cat-{{ item.id }} date-{{ item.id }} amount-{{ item.id }}">Edit</a>
+                            <form class="profile-delete-form" method="post" action="{{ url_for('delete_expense', id=item.id) }}"
+                                  onsubmit="return confirm('Delete this expense?')">
+                                <button class="profile-delete" type="submit" id="delete-{{ item.id }}"
+                                        aria-labelledby="delete-{{ item.id }} desc-{{ item.id }} cat-{{ item.id }} date-{{ item.id }} amount-{{ item.id }}">Delete</button>
+                            </form>
                         </td>
                     </tr>
                     {% endfor %}

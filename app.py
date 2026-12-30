@@ -19,6 +19,7 @@ from database.db import (  # noqa: F401
     CATEGORIES,
     create_expense,
     create_user,
+    delete_expense as remove_expense,
     get_db,
     get_expense,
     init_db,
@@ -339,14 +340,22 @@ def edit_expense(id):
     )
 
 
-# ------------------------------------------------------------------ #
-# Placeholder routes                  #
-# ------------------------------------------------------------------ #
-
-
-@app.route("/expenses/<int:id>/delete")
+@app.route("/expenses/<int:id>/delete", methods=["POST"])
 def delete_expense(id):
-    return "Delete expense — coming soon"
+    if not session.get("user_id"):
+        return redirect(url_for("login"))
+
+    if get_user_by_id(session["user_id"]) is None:
+        session.clear()
+        return redirect(url_for("login"))
+
+    # Someone else's expense looks the same as a missing one.
+    if get_expense(id, session["user_id"]) is None:
+        abort(404)
+
+    remove_expense(id, session["user_id"])
+    flash("Expense deleted.", "success")
+    return redirect(url_for("profile"))
 
 
 if __name__ == "__main__":

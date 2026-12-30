@@ -103,6 +103,19 @@ def update_expense(expense_id, user_id, amount, category, date, description):
         conn.close()
 
 
+def delete_expense(expense_id, user_id):
+    """Remove one of the user's expenses."""
+    conn = get_db()
+    try:
+        with conn:
+            conn.execute(
+                "DELETE FROM expenses WHERE id = ? AND user_id = ?",
+                (expense_id, user_id),
+            )
+    finally:
+        conn.close()
+
+
 def init_db():
     """Create all tables if they do not already exist."""
     conn = get_db()

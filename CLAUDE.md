@@ -105,7 +105,7 @@ pytest -s
 | `GET /profile` | Implemented — renders `profile.html` with the signed-in user's data |
 | `GET, POST /expenses/add` | Implemented — renders `add_expense.html`, saves the expense |
 | `GET, POST /expenses/<id>/edit` | Implemented — renders `edit_expense.html`, updates the user's own expense |
-| `GET /expenses/<id>/delete` | Stub — Step 9 |
+| `POST /expenses/<id>/delete` | Implemented — deletes the user's own expense, redirects to the profile |
 
 **Do not implement a stub route unless the active task explicitly targets that step.**
 
